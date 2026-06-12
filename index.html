@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 活动年度看板</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#f5f5f3;color:#1a1a18;min-height:100vh;padding:2rem}
+.container{max-width:980px;margin:0 auto}
+.card{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem}
+.sec{font-size:11px;font-weight:600;color:#888780;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.metric-card{background:#f1efe8;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:inline-block;min-width:180px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#5f5e5a}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+.event-list-row{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid rgba(0,0,0,0.07)}
+.event-list-row:last-child{border-bottom:none}
+.status-badge{font-size:10px;padding:2px 8px;border-radius:10px;white-space:nowrap;font-weight:500}
+.status-ended{background:#EAF3DE;color:#3B6D11}
+.status-ongoing{background:#E0F0FB;color:#0B4F7A}
+.status-prep{background:#FAEEDA;color:#854F0B}
+.status-plan{background:#EEEDFE;color:#534AB7}
+.page-btn{font-size:11px;padding:4px 10px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.15);cursor:pointer;color:#5f5e5a;background:none;white-space:nowrap;font-family:inherit;transition:all .15s}
+.page-btn:hover{background:#f1efe8}
+.page-btn.active{background:#1a1a18;color:#fff;font-weight:500;border-color:#1a1a18}
+.detail-page{display:none}
+.detail-page.visible{display:block}
+.kpi-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.kpi-table th{font-weight:600;color:#888780;padding:6px 8px;border-bottom:0.5px solid rgba(0,0,0,0.08);text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.kpi-table td{padding:8px 8px;border-bottom:0.5px solid rgba(0,0,0,0.06);color:#1a1a18;font-size:13px}
+.kpi-table tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:#f1efe8;color:#5f5e5a;margin:2px 3px 2px 0;font-weight:500}
+/* 按钮 */
+.btn{font-family:inherit;font-size:13px;padding:7px 16px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.18);cursor:pointer;background:none;color:#1a1a18;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#f1efe8}
+.btn-primary{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.btn-primary:hover{background:#333}
+.btn-danger{color:#a03030;border-color:rgba(160,48,48,.2)}
+.btn-danger:hover{background:#fdf0f0}
+.btn-sm{font-size:11px;padding:4px 10px;border-radius:6px}
+/* 模态框 */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:#fff;border-radius:14px;padding:1.5rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.form-row{margin-bottom:12px}
+.form-label{font-size:11px;font-weight:600;color:#888780;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;display:block}
+.form-input{width:100%;padding:8px 10px;border:0.5px solid rgba(0,0,0,0.18);border-radius:7px;font-size:13px;font-family:inherit;background:#fafaf8;outline:none;transition:border .15s;color:#1a1a18}
+.form-input:focus{border-color:#7F77DD;background:#fff}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+select.form-input{cursor:pointer}
+.kpi-section{border:0.5px solid rgba(0,0,0,0.08);border-radius:8px;padding:10px;margin-bottom:8px;background:#fafaf8}
+.kpi-row-label{font-size:11px;color:#888780;margin-bottom:6px;font-weight:500}
+/* 顶栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.topbar-left .title{font-size:20px;font-weight:600}
+.topbar-left .sub{font-size:12px;color:#888780;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+/* 加载 */
+.loading-wrap{text-align:center;padding:4rem 2rem;color:#888780}
+.spin{display:inline-block;width:28px;height:28px;border:2px solid #e0ddd6;border-top-color:#1a1a18;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 管理员badge */
+.admin-badge{font-size:11px;background:#1a1a18;color:#fff;padding:2px 8px;border-radius:10px;font-weight:500}
+.visitor-badge{font-size:11px;background:#f1efe8;color:#5f5e5a;padding:2px 8px;border-radius:10px}
+/* toast */
+.toast-wrap{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:200;pointer-events:none}
+.toast{font-size:13px;padding:9px 18px;border-radius:10px;background:#1a1a18;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+@media(max-width:640px){.two-col{grid-template-columns:1fr}body{padding:1rem}.event-list-row{grid-template-columns:100px 1fr auto}.form-grid-2,.form-grid-3{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){
+  body{background:#1a1a18;color:#e8e6df}
+  .card{background:#2c2c2a;border-color:rgba(255,255,255,0.08)}
+  .metric-card,.tag,.kpi-section{background:#3a3a38}
+  .sec{color:#888780}
+  .page-btn{color:#b4b2a9;border-color:rgba(255,255,255,0.12)}
+  .page-btn:hover{background:#3a3a38}
+  .page-btn.active{background:#e8e6df;color:#1a1a18;border-color:#e8e6df}
+  .kpi-table th{color:#888780;border-color:rgba(255,255,255,0.08)}
+  .kpi-table td{border-color:rgba(255,255,255,0.06);color:#e8e6df}
+  .event-list-row{border-color:rgba(255,255,255,0.07)}
+  .btn{color:#e8e6df;border-color:rgba(255,255,255,0.15)}
+  .btn:hover{background:#3a3a38}
+  .btn-primary{background:#e8e6df;color:#1a1a18;border-color:#e8e6df}
+  .btn-primary:hover{background:#ccc}
+  .modal{background:#2c2c2a;color:#e8e6df}
+  .form-input{background:#3a3a38;border-color:rgba(255,255,255,0.12);color:#e8e6df}
+  .form-input:focus{background:#444}
+  .admin-badge{background:#e8e6df;color:#1a1a18}
+  .visitor-badge{background:#3a3a38;color:#b4b2a9}
+  .status-ended{background:#1a3310;color:#9FE1CB}
+  .status-ongoing{background:#0a2a40;color:#7DC8F0}
+  .status-prep{background:#3a2608;color:#FAC775}
+  .status-plan{background:#1e1a40;color:#CECBF6}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 顶栏 -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="title">2026 活动年度看板</div>
+    <div class="sub" id="lastUpdated">加载中...</div>
+  </div>
+  <div class="topbar-right" id="topbarRight"></div>
+</div>
+
+<!-- 加载中 -->
+<div id="loadingWrap" class="card loading-wrap">
+  <div class="spin"></div>
+  <div style="font-size:14px;font-weight:500">正在加载活动数据...</div>
+</div>
+
+<!-- 看板主体 -->
+<div id="dashMain" style="display:none">
+
+  <div class="metric-card">
+    <div style="font-size:11px;font-weight:600;color:#888780;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px"><i class="ti ti-calendar"></i> 全年活动总数</div>
+    <div style="font-size:30px;font-weight:600" id="m-total">—</div>
+    <div style="font-size:11px;color:#888780;margin-top:4px" id="m-total-sub"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><i class="ti ti-calendar-month"></i> 活动日历 · 2026 全年</div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#CECBF6;border:0.5px solid #AFA9EC"></span>线上活动</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#9FE1CB;border:0.5px solid #5DCAA5"></span>线下活动</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#FAC775;border:0.5px solid #EF9F27"></span>行业展会</span>
+    </div>
+    <div style="overflow-x:auto"><div id="gantt" style="min-width:580px"></div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec"><i class="ti ti-list-details"></i> 活动计划列表</div>
+      <div id="eventListEl"></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec"><i class="ti ti-package"></i> 产品维度活动数</div>
+      <div id="prodGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div class="sec" style="margin-bottom:0"><i class="ti ti-table"></i> 活动详情 · 分页查看</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:#888780">点击活动名称切换</span>
+        <button class="btn btn-sm btn-primary" id="addEventBtn" style="display:none" onclick="openAddModal()"><i class="ti ti-plus"></i> 新增活动</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px" id="pageNav"></div>
+    <div id="detailPages"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<!-- 登录模态框 -->
+<div class="modal-bg" id="loginModal" style="display:none">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">管理员登录 <button class="btn btn-sm" onclick="closeLogin()"><i class="ti ti-x"></i></button></div>
+    <div class="form-row">
+      <label class="form-label">管理员密码</label>
+      <input class="form-input" type="password" id="adminPwdInput" placeholder="输入管理员密码" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div style="color:#a03030;font-size:12px;margin-bottom:10px;display:none" id="loginErr">密码错误，请重试</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeLogin()">取消</button>
+      <button class="btn btn-primary" onclick="doLogin()">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑活动模态框 -->
+<div class="modal-bg" id="eventModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title"><span id="modalTitle">新增活动</span><button class="btn btn-sm" onclick="closeEventModal()"><i class="ti ti-x"></i></button></div>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <label class="form-label">活动名称</label>
+      <input class="form-input" id="f-name" placeholder="如：数字化转型峰会">
+    </div>
+    <div class="form-row form-grid-2">
+      <div>
+        <label class="form-label">开始月份</label>
+        <select class="form-input" id="f-start-month">
+          <option value="">选择月份</option>
+          <script>for(let i=1;i<=12;i++)document.write(`<option value="${i}">${i}月</option>`)</script>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">结束月份</label>
+        <select class="form-input" id="f-end-month">
+          <option value="">选择月份</option>
+          <script>for(let i=1;i<=12;i++)document.write(`<option value="${i}">${i}月</option>`)</script>
+        </select>
+      </div>
+    </div>
+    <div class="form-row form-grid-2">
+      <div>
+        <label class="form-label">开始日期</label>
+        <input class="form-input" id="f-start-day" placeholder="如：3月12日">
+      </div>
+      <div>
+        <label class="form-label">结束日期</label>
+        <input class="form-input" id="f-end-day" placeholder="如：3月13日">
+      </div>
+    </div>
+    <div class="form-row form-grid-2">
+      <div>
+        <label class="form-label">活动类型</label>
+        <select class="form-input" id="f-type">
+          <option value="offline">线下活动</option>
+          <option value="online">线上活动</option>
+          <option value="expo">行业展会</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">活动状态</label>
+        <select class="form-input" id="f-status">
+          <option value="plan">计划中</option>
+          <option value="prep">筹备中</option>
+          <option value="ongoing">活动进行中</option>
+          <option value="ended">活动已结束</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">涉及产品（多个用逗号分隔）</label>
+      <input class="form-input" id="f-products" placeholder="如：ERP产品,CRM产品">
+    </div>
+    <div class="form-row">
+      <label class="form-label">活动目标</label>
+      <input class="form-input" id="f-goal" placeholder="一句话描述活动目标">
+    </div>
+    <div class="form-row">
+      <label class="form-label">核心指标（最多6个）</label>
+      <div id="kpiFields"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:8px;flex-wrap:wrap">
+      <button class="btn btn-danger btn-sm" id="deleteBtn" style="display:none" onclick="deleteEvent()"><i class="ti ti-trash"></i> 删除活动</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn" onclick="closeEventModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveEvent()"><i class="ti ti-check"></i> 保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== 配置 =====================
+const SUPABASE_URL = 'https://uwyzguaqzavhopslymqg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3eXpndWFxemF2aG9wc2x5bXFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMjc0NzcsImV4cCI6MjA5NjgwMzQ3N30.1dqdpiM_xJoy8XEMxtd-zewtyONWcEHoiWhQ9EOfqa8';
+const ADMIN_PASSWORD = 'admin2026'; // 可修改
+const API = `${SUPABASE_URL}/rest/v1/events`;
+
+// ===================== 状态 =====================
+let isAdmin = false;
+let EVENTS = [];
+
+// ===================== 常量 =====================
+const TYPE_LABEL={online:'线上活动',offline:'线下活动',expo:'行业展会'};
+const TYPE_BG={online:'#CECBF6',offline:'#9FE1CB',expo:'#FAC775'};
+const TYPE_TEXT={online:'#3C3489',offline:'#085041',expo:'#633806'};
+const STATUS_CLASS={ended:'status-ended',ongoing:'status-ongoing',prep:'status-prep',plan:'status-plan'};
+const STATUS_LABEL={ended:'活动已结束',ongoing:'活动进行中',prep:'筹备中',plan:'计划中'};
+const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+// ===================== API =====================
+function headers(write=false){
+  const h={'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+  if(write) h['Prefer']='return=representation';
+  return h;
+}
+async function fetchEvents(){
+  const r=await fetch(API+'?order=sort_order.asc,created_at.asc',{headers:headers()});
+  if(!r.ok) throw new Error('加载失败');
+  return await r.json();
+}
+async function insertEvent(data){
+  const r=await fetch(API,{method:'POST',headers:headers(true),body:JSON.stringify(data)});
+  if(!r.ok) throw new Error('保存失败');
+  return await r.json();
+}
+async function updateEvent(id,data){
+  const r=await fetch(API+'?id=eq.'+id,{method:'PATCH',headers:headers(true),body:JSON.stringify(data)});
+  if(!r.ok) throw new Error('更新失败');
+  return await r.json();
+}
+async function deleteEventById(id){
+  const r=await fetch(API+'?id=eq.'+id,{method:'DELETE',headers:headers()});
+  if(!r.ok) throw new Error('删除失败');
+}
+
+// ===================== 初始化 =====================
+async function init(){
+  buildTopbar();
+  buildKpiFields();
+  try{
+    const data=await fetchEvents();
+    EVENTS=data;
+    renderDash();
+  }catch(e){
+    document.getElementById('loadingWrap').innerHTML='<div style="color:#a03030;font-size:14px"><i class="ti ti-alert-circle"></i> 数据加载失败，请刷新重试</div>';
+  }
+}
+
+function buildTopbar(){
+  const el=document.getElementById('topbarRight');
+  if(isAdmin){
+    el.innerHTML=`<span class="admin-badge"><i class="ti ti-shield-check"></i> 管理员</span>
+      <button class="btn btn-sm" onclick="logout()"><i class="ti ti-logout"></i> 退出</button>`;
+    document.getElementById('addEventBtn').style.display='inline-flex';
+  }else{
+    el.innerHTML=`<span class="visitor-badge"><i class="ti ti-eye"></i> 访客模式</span>
+      <button class="btn btn-sm btn-primary" onclick="openLogin()"><i class="ti ti-lock"></i> 管理员登录</button>`;
+    document.getElementById('addEventBtn').style.display='none';
+  }
+}
+
+function renderDash(){
+  document.getElementById('loadingWrap').style.display='none';
+  document.getElementById('dashMain').style.display='block';
+  const now=new Date();
+  document.getElementById('lastUpdated').textContent='上次加载：'+now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const ended=EVENTS.filter(e=>e.status==='ended').length;
+  const ongoing=EVENTS.filter(e=>e.status==='ongoing').length;
+  const prep=EVENTS.filter(e=>e.status==='prep').length;
+  const plan=EVENTS.filter(e=>e.status==='plan').length;
+  document.getElementById('m-total').textContent=EVENTS.length;
+  document.getElementById('m-total-sub').textContent='已结束 '+ended+' · 进行中 '+ongoing+' · 筹备中 '+prep+' · 计划中 '+plan;
+  document.getElementById('gantt').innerHTML='';
+  document.getElementById('eventListEl').innerHTML='';
+  document.getElementById('prodGrid').innerHTML='';
+  document.getElementById('pageNav').innerHTML='';
+  document.getElementById('detailPages').innerHTML='';
+  if(!EVENTS.length){
+    document.getElementById('detailPages').innerHTML='<div style="font-size:13px;color:#888780;padding:1rem 0">暂无活动数据'+(isAdmin?' · 点击右上角「新增活动」开始添加':'')+'</div>';
+    return;
+  }
+  buildGantt();
+  buildEventList();
+  buildProdGrid();
+  buildDetailPages();
+}
+
+// ===================== 甘特图 =====================
+function assignLanes(events){
+  const lanes=[];
+  events.forEach(e=>{
+    let placed=false;
+    for(let l=0;l<lanes.length;l++){
+      const conflict=lanes[l].some(ev=>ev.start_month<=e.end_month&&ev.end_month>=e.start_month);
+      if(!conflict){lanes[l].push(e);e._lane=l;placed=true;break;}
+    }
+    if(!placed){e._lane=lanes.length;lanes.push([e]);}
+  });
+  return lanes.length;
+}
+
+function buildGantt(){
+  const numLanes=assignLanes(EVENTS);
+  const wrap=document.getElementById('gantt');
+  const ROW_H=28,ROW_GAP=5,HEAD_H=24,PAD=6;
+  const totalH=HEAD_H+numLanes*(ROW_H+ROW_GAP)+PAD;
+  const totalW=Math.max(wrap.parentElement.clientWidth||600,580);
+  const COL_W=totalW/12;
+  const isDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridColor=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+  const fontFamily="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif";
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','100%');svg.setAttribute('viewBox',`0 0 ${totalW} ${totalH}`);
+  svg.setAttribute('height',totalH);svg.style.display='block';
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');svg.appendChild(defs);
+  MONTHS.forEach((m,i)=>{
+    const x=i*COL_W+COL_W/2;
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',x);t.setAttribute('y',16);t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size','11');t.setAttribute('fill','#888780');t.setAttribute('font-family',fontFamily);
+    t.textContent=m;svg.appendChild(t);
+    if(i>0){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',i*COL_W);line.setAttribute('y1',HEAD_H);
+      line.setAttribute('x2',i*COL_W);line.setAttribute('y2',totalH);
+      line.setAttribute('stroke',gridColor);line.setAttribute('stroke-width','0.5');
+      svg.appendChild(line);
+    }
+  });
+  EVENTS.forEach((e,idx)=>{
+    const sm=Math.max(1,Math.min(12,e.start_month||1));
+    const em=Math.max(sm,Math.min(12,e.end_month||sm));
+    const y=HEAD_H+e._lane*(ROW_H+ROW_GAP)+ROW_GAP/2;
+    const x1=(sm-1)*COL_W+2,x2=em*COL_W-2;
+    const w=Math.max(x2-x1,16);
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',x1);rect.setAttribute('y',y);rect.setAttribute('width',w);
+    rect.setAttribute('height',ROW_H);rect.setAttribute('rx',5);
+    rect.setAttribute('fill',TYPE_BG[e.type]||'#9FE1CB');
+    rect.style.cursor='pointer';rect.onclick=()=>switchPage(idx);svg.appendChild(rect);
+    const clipId='clip-'+idx;
+    const cp=document.createElementNS('http://www.w3.org/2000/svg','clipPath');cp.setAttribute('id',clipId);
+    const cr=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    cr.setAttribute('x',x1+2);cr.setAttribute('y',y);cr.setAttribute('width',Math.max(w-14,2));cr.setAttribute('height',ROW_H);
+    cp.appendChild(cr);defs.appendChild(cp);
+    const maxChars=Math.floor((w-14)/6.5);
+    const label=(e.name||'').length>maxChars&&maxChars>1?(e.name||'').slice(0,maxChars)+'…':(e.name||'');
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',x1+8);t.setAttribute('y',y+ROW_H/2+4);t.setAttribute('font-size','11');
+    t.setAttribute('font-family',fontFamily);t.setAttribute('fill',TYPE_TEXT[e.type]||'#085041');
+    t.setAttribute('clip-path',`url(#${clipId})`);t.style.pointerEvents='none';t.textContent=label;
+    svg.appendChild(t);
+  });
+  wrap.appendChild(svg);
+}
+
+// ===================== 活动列表 =====================
+function buildEventList(){
+  const el=document.getElementById('eventListEl');
+  EVENTS.forEach((e,i)=>{
+    const row=document.createElement('div');row.className='event-list-row';
+    const dateStr=(e.start_day&&e.end_day&&e.start_day!==e.end_day)?e.start_day+'~'+e.end_day:(e.start_day||'');
+    row.innerHTML='<div style="font-size:11px;color:#888780">'+dateStr+'</div>'
+      +'<div><div style="font-size:13px;font-weight:500;cursor:pointer" onclick="switchPage('+i+')">'+e.name+'</div>'
+      +'<div style="font-size:11px;color:#888780;margin-top:1px">'+(TYPE_LABEL[e.type]||e.type)+'</div></div>'
+      +'<span class="status-badge '+(STATUS_CLASS[e.status]||'status-plan')+'">'+(STATUS_LABEL[e.status]||e.status)+'</span>';
+    el.appendChild(row);
+  });
+}
+
+// ===================== 产品统计 =====================
+function buildProdGrid(){
+  const prodMap={};
+  EVENTS.forEach(e=>{
+    if(e.products) e.products.split(/[,，、\/|]+/).map(p=>p.trim()).filter(Boolean).forEach(p=>{prodMap[p]=(prodMap[p]||0)+1});
+  });
+  const grid=document.getElementById('prodGrid');
+  if(!Object.keys(prodMap).length){grid.innerHTML='<div style="font-size:12px;color:#888780">暂无产品数据</div>';return;}
+  Object.entries(prodMap).sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>{
+    grid.innerHTML+='<div style="background:#f1efe8;border-radius:8px;padding:.75rem 1rem;text-align:center">'
+      +'<div style="font-size:11px;color:#5f5e5a;margin-bottom:4px;font-weight:500">'+name+'</div>'
+      +'<div style="font-size:22px;font-weight:600;color:#1a1a18">'+count+'</div>'
+      +'<div style="font-size:11px;color:#888780;margin-top:2px">场活动</div></div>';
+  });
+}
+
+// ===================== 详情分页 =====================
+function buildDetailPages(){
+  const nav=document.getElementById('pageNav'),pages=document.getElementById('detailPages');
+  EVENTS.forEach((e,i)=>{
+    const btn=document.createElement('button');
+    btn.className='page-btn'+(i===0?' active':'');
+    btn.textContent=(e.name||'').slice(0,6);btn.onclick=()=>switchPage(i);nav.appendChild(btn);
+    const page=document.createElement('div');
+    page.className='detail-page'+(i===0?' visible':'');page.id='page-'+i;
+    const prods=(e.products||'').split(/[,，、\/|]+/).map(p=>p.trim()).filter(Boolean);
+    const prodTags=prods.length?prods.map(p=>'<span class="tag">'+p+'</span>').join(''):'<span style="font-size:12px;color:#888780">—</span>';
+    const dateStr=(e.start_day&&e.end_day&&e.start_day!==e.end_day)?e.start_day+' ~ '+e.end_day:(e.start_day||'');
+    const kpis=[1,2,3,4,5,6].map(k=>({metric:e['kpi'+k+'_metric'],target:e['kpi'+k+'_target'],actual:e['kpi'+k+'_actual']})).filter(k=>k.metric);
+    const kpiRows=kpis.map(k=>'<tr><td>'+k.metric+'</td><td style="color:#5f5e5a">'+（k.target||'—')+'</td><td style="font-weight:500">'+(k.actual||'—')+'</td></tr>').join('');
+    const sc=STATUS_CLASS[e.status]||'status-plan';
+    const sl=STATUS_LABEL[e.status]||e.status;
+    const editBtn=isAdmin?`<button class="btn btn-sm" onclick="openEditModal(${i})" style="margin-left:8px"><i class="ti ti-edit"></i> 编辑</button>`:'';
+    page.innerHTML=
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">'
+      +'<div><div style="font-size:15px;font-weight:600">'+e.name+'</div>'
+      +'<div style="font-size:12px;color:#888780;margin-top:2px">'+dateStr+(dateStr?' · ':'')+(TYPE_LABEL[e.type]||e.type)+'</div></div>'
+      +'<div style="display:flex;align-items:center;gap:6px"><span class="status-badge '+sc+'">'+sl+'</span>'+editBtn+'</div></div>'
+      +(e.goal?'<div style="font-size:12px;color:#5f5e5a;background:#f1efe8;border-radius:8px;padding:8px 12px;margin-bottom:12px"><i class="ti ti-target"></i> 活动目标：'+e.goal+'</div>':'')
+      +'<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:600;color:#888780;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px">涉及产品</div>'+prodTags+'</div>'
+      +(kpiRows?'<div style="font-size:11px;font-weight:600;color:#888780;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px">核心指标</div>'
+        +'<table class="kpi-table"><thead><tr><th>指标</th><th>目标</th><th>实际达成</th></tr></thead><tbody>'+kpiRows+'</tbody></table>':'');
+    pages.appendChild(page);
+  });
+}
+
+function switchPage(idx){
+  document.querySelectorAll('.detail-page').forEach((p,i)=>p.classList.toggle('visible',i===idx));
+  document.querySelectorAll('#pageNav .page-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.getElementById('detailPages').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ===================== 登录 =====================
+function openLogin(){document.getElementById('loginModal').style.display='flex';setTimeout(()=>document.getElementById('adminPwdInput').focus(),100)}
+function closeLogin(){document.getElementById('loginModal').style.display='none';document.getElementById('adminPwdInput').value='';document.getElementById('loginErr').style.display='none'}
+function doLogin(){
+  const pwd=document.getElementById('adminPwdInput').value;
+  if(pwd===ADMIN_PASSWORD){isAdmin=true;closeLogin();buildTopbar();renderDash();showToast('已进入管理员模式')}
+  else{document.getElementById('loginErr').style.display='block'}
+}
+function logout(){isAdmin=false;buildTopbar();renderDash();showToast('已退出管理员模式')}
+
+// ===================== 新增/编辑模态框 =====================
+function buildKpiFields(){
+  const wrap=document.getElementById('kpiFields');
+  let html='';
+  for(let k=1;k<=6;k++){
+    html+=`<div class="kpi-section">
+      <div class="kpi-row-label">指标 ${k}</div>
+      <div class="form-grid-3">
+        <div><label class="form-label" style="font-size:10px">指标名称</label><input class="form-input" id="f-kpi${k}-metric" placeholder="如：注册人数"></div>
+        <div><label class="form-label" style="font-size:10px">目标</label><input class="form-input" id="f-kpi${k}-target" placeholder="如：300"></div>
+        <div><label class="form-label" style="font-size:10px">实际达成</label><input class="form-input" id="f-kpi${k}-actual" placeholder="如：320"></div>
+      </div></div>`;
+  }
+  wrap.innerHTML=html;
+}
+
+function openAddModal(){
+  document.getElementById('modalTitle').textContent='新增活动';
+  document.getElementById('editId').value='';
+  document.getElementById('deleteBtn').style.display='none';
+  ['name','start-day','end-day','products','goal'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-start-month').value='';
+  document.getElementById('f-end-month').value='';
+  document.getElementById('f-type').value='offline';
+  document.getElementById('f-status').value='plan';
+  for(let k=1;k<=6;k++){['metric','target','actual'].forEach(f=>{document.getElementById(`f-kpi${k}-${f}`).value=''})}
+  document.getElementById('eventModal').style.display='flex';
+}
+
+function openEditModal(idx){
+  const e=EVENTS[idx];
+  document.getElementById('modalTitle').textContent='编辑活动';
+  document.getElementById('editId').value=e.id;
+  document.getElementById('deleteBtn').style.display='inline-flex';
+  document.getElementById('f-name').value=e.name||'';
+  document.getElementById('f-start-month').value=e.start_month||'';
+  document.getElementById('f-end-month').value=e.end_month||'';
+  document.getElementById('f-start-day').value=e.start_day||'';
+  document.getElementById('f-end-day').value=e.end_day||'';
+  document.getElementById('f-type').value=e.type||'offline';
+  document.getElementById('f-status').value=e.status||'plan';
+  document.getElementById('f-products').value=e.products||'';
+  document.getElementById('f-goal').value=e.goal||'';
+  for(let k=1;k<=6;k++){
+    document.getElementById(`f-kpi${k}-metric`).value=e[`kpi${k}_metric`]||'';
+    document.getElementById(`f-kpi${k}-target`).value=e[`kpi${k}_target`]||'';
+    document.getElementById(`f-kpi${k}-actual`).value=e[`kpi${k}_actual`]||'';
+  }
+  document.getElementById('eventModal').style.display='flex';
+}
+
+function closeEventModal(){document.getElementById('eventModal').style.display='none'}
+
+async function saveEvent(){
+  const id=document.getElementById('editId').value;
+  const data={
+    name:document.getElementById('f-name').value.trim(),
+    start_month:parseInt(document.getElementById('f-start-month').value)||null,
+    end_month:parseInt(document.getElementById('f-end-month').value)||null,
+    start_day:document.getElementById('f-start-day').value.trim(),
+    end_day:document.getElementById('f-end-day').value.trim(),
+    type:document.getElementById('f-type').value,
+    status:document.getElementById('f-status').value,
+    products:document.getElementById('f-products').value.trim(),
+    goal:document.getElementById('f-goal').value.trim(),
+  };
+  if(!data.name){showToast('请填写活动名称','err');return}
+  for(let k=1;k<=6;k++){
+    data[`kpi${k}_metric`]=document.getElementById(`f-kpi${k}-metric`).value.trim()||null;
+    data[`kpi${k}_target`]=document.getElementById(`f-kpi${k}-target`).value.trim()||null;
+    data[`kpi${k}_actual`]=document.getElementById(`f-kpi${k}-actual`).value.trim()||null;
+  }
+  try{
+    if(id){await updateEvent(id,data);showToast('活动已更新')}
+    else{await insertEvent(data);showToast('活动已添加')}
+    closeEventModal();
+    EVENTS=await fetchEvents();
+    renderDash();
+  }catch(e){showToast('保存失败，请重试','err')}
+}
+
+async function deleteEvent(){
+  const id=document.getElementById('editId').value;
+  if(!id)return;
+  if(!confirm('确认删除这场活动？此操作不可撤销'))return;
+  try{
+    await deleteEventById(id);
+    showToast('活动已删除');
+    closeEventModal();
+    EVENTS=await fetchEvents();
+    renderDash();
+  }catch(e){showToast('删除失败，请重试','err')}
+}
+
+// ===================== Toast =====================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===================== 启动 =====================
+init();
+</script>
+</body>
+</html>
